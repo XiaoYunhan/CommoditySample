@@ -57,6 +57,8 @@ Backtests must join features using `effective_ts <= decision_ts`. Never join mon
 
 If a report is converted from PDF to text/CSV, store the original in `reports/` and derived structured outputs in `data/cleaned/`.
 
+Raw files may be reliable source downloads, proxy market data, or seed/reference tables. Proxy and seed files must be explicitly labeled in product docs and must not be promoted into `cleaned/` or `preprocessed/` until their source, coverage, units, and `effective_ts` rules pass audit. Continuous futures proxies from Yahoo-style sources are directional research inputs only; executable futures strategies require contract-level exchange or broker data.
+
 ## Ingestion Manifests
 
 Public report downloads are driven by product manifests, starting with `corn/reports/report_manifest.json`.

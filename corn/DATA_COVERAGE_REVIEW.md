@@ -10,6 +10,7 @@ Backtest requirement: at least 10-20 years where the strategy logic is meant to 
 | Current official report archive | 39 manifest rows, 0 failures | Complete for April 2026 seed set |
 | Historical WASDE as-released data | 2010-04-09 to 2026-04-09; 65 files; 88,064 corn rows; 190 unique corn release dates | Good for C1 balance-sheet revision history |
 | CFTC disaggregated futures-only COT | 2010-01-05 to 2026-04-14; 17 annual zips; 850 CBOT corn rows | Good for positioning/crowding filters |
+| FRED/IMF global corn price | 1992-01-01 to 2026-03-01; 411 monthly observations | Good proxy benchmark; not executable market data |
 | EIA ethanol history | XLS history files archived for U.S./Midwest production and stocks | Needs parser/date audit |
 | FAS export sales | Current ESRQS summary and country detail archived | Current only; historical export pace still missing |
 | NASS crop progress/history | April 2026 seed files only | Not enough for C2 |
@@ -42,4 +43,4 @@ Do not treat corn as backtest-ready until these are local and timestamp-safe:
 
 ## Current Verdict
 
-Corn now has enough public long-history fundamental data to start parsers for WASDE and CFTC, but it is not yet enough for a robust tradable backtest. The next data step should be market data and historical NASS/weather, not strategy implementation.
+Corn now has enough public long-history fundamental data to start parsers for WASDE and CFTC, and the FRED/IMF monthly corn benchmark is local for proxy context. It is still not enough for a robust tradable backtest. The next data step should be market data and historical NASS/weather, not strategy implementation.

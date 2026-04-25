@@ -194,6 +194,94 @@ def fred_csv_coverage(path: Path, series_id: str) -> dict[str, Any]:
     }
 
 
+def date_csv_coverage(path: Path, date_field: str) -> dict[str, Any]:
+    if not path.exists():
+        return {"exists": False}
+    rows = 0
+    dates = []
+    with path.open("r", encoding="utf-8-sig", newline="") as handle:
+        reader = csv.DictReader(handle)
+        for row in reader:
+            rows += 1
+            item_date = parse_iso_date(row.get(date_field))
+            if item_date is None and row.get(date_field):
+                try:
+                    item_date = datetime.strptime(row[date_field], "%Y-%m").date()
+                except ValueError:
+                    item_date = None
+            if item_date:
+                dates.append(item_date)
+    return {
+        "exists": True,
+        "rows": rows,
+        "min_date": min(dates).isoformat() if dates else None,
+        "max_date": max(dates).isoformat() if dates else None,
+    }
+
+
+def year_month_csv_coverage(path: Path, year_field: str, month_field: str) -> dict[str, Any]:
+    if not path.exists():
+        return {"exists": False}
+    rows = 0
+    dates = []
+    with path.open("r", encoding="utf-8-sig", newline="") as handle:
+        reader = csv.DictReader(handle)
+        for row in reader:
+            rows += 1
+            try:
+                item_date = date(int(row[year_field]), int(row[month_field]), 1)
+            except (KeyError, TypeError, ValueError):
+                continue
+            dates.append(item_date)
+    return {
+        "exists": True,
+        "rows": rows,
+        "min_date": min(dates).isoformat() if dates else None,
+        "max_date": max(dates).isoformat() if dates else None,
+    }
+
+
+def yahoo_ohlcv_quality(path: Path) -> dict[str, Any]:
+    if not path.exists():
+        return {"exists": False}
+    rows = 0
+    dates = []
+    zero_volume_rows = 0
+    constant_high_low_rows = 0
+    invalid_ohlc_rows = 0
+    with path.open("r", encoding="utf-8-sig", newline="") as handle:
+        reader = csv.DictReader(handle)
+        for row in reader:
+            rows += 1
+            item_date = parse_iso_date(row.get("Date"))
+            if item_date:
+                dates.append(item_date)
+            try:
+                high = float(row.get("High") or "nan")
+                low = float(row.get("Low") or "nan")
+                close = float(row.get("Close") or "nan")
+                volume = float(row.get("Volume") or "0")
+            except ValueError:
+                invalid_ohlc_rows += 1
+                continue
+            if volume == 0:
+                zero_volume_rows += 1
+            if high == low:
+                constant_high_low_rows += 1
+            if high < low or close <= 0:
+                invalid_ohlc_rows += 1
+    return {
+        "exists": True,
+        "rows": rows,
+        "min_date": min(dates).isoformat() if dates else None,
+        "max_date": max(dates).isoformat() if dates else None,
+        "zero_volume_rows": zero_volume_rows,
+        "constant_high_low_rows": constant_high_low_rows,
+        "invalid_ohlc_rows": invalid_ohlc_rows,
+        "quality_note": "Yahoo continuous futures proxy only; not contract-level exchange data.",
+    }
+
+
 def csv_file_summary(path: Path) -> dict[str, Any]:
     if not path.exists():
         return {"exists": False}
@@ -246,6 +334,18 @@ def audit(root: Path) -> dict[str, Any]:
         for row in historical_log
         if row.get("status") != "failed" and row.get("source") == "USDA FAS ESMIS"
     ]
+    migrated_raw = {
+        "yahoo_zr_continuous_proxy": yahoo_ohlcv_quality(root / "rice/data/raw/yahoo/ZR_F_continuous_proxy.csv"),
+        "noaa_nino34_recent_seed": year_month_csv_coverage(
+            root / "rice/data/raw/noaa/nino34_recent_external_seed.csv", "Year", "Month"
+        ),
+        "fao_all_rice_price_index_recent": date_csv_coverage(
+            root / "rice/data/raw/fao/fao_all_rice_price_index_recent.csv", "Date"
+        ),
+        "policy_events_seed": date_csv_coverage(
+            root / "rice/data/raw/policy_events/rice_policy_events_seed.csv", "event_date"
+        ),
+    }
 
     sufficiency = {
         "international_price_history_10y": has_years(fred["PRICENPQUSDM"], 10),
@@ -261,6 +361,10 @@ def audit(root: Path) -> dict[str, Any]:
         "cftc_rough_rice_positioning_10y": (cftc.get("rough_rice_report_date_min") or "9999") <= "2016-04-25"
         and (cftc.get("rough_rice_report_date_max") or "0000") >= "2026-04-01",
         "market_proxy_panel_built": (root / "rice/data/preprocessed/rice_proxy_panel_monthly.csv").exists(),
+        "rough_rice_yahoo_continuous_proxy_20y": has_years(migrated_raw["yahoo_zr_continuous_proxy"], 20),
+        "recent_fao_rice_index_seed_exists": migrated_raw["fao_all_rice_price_index_recent"].get("exists", False),
+        "recent_noaa_nino34_seed_exists": migrated_raw["noaa_nino34_recent_seed"].get("exists", False),
+        "policy_event_seed_exists": migrated_raw["policy_events_seed"].get("exists", False),
         "rough_rice_contract_level_market_data_10y": False,
         "rough_rice_volume_open_interest_10y": False,
         "cash_forward_basis_history": False,
@@ -306,6 +410,7 @@ def audit(root: Path) -> dict[str, Any]:
                 "monthly_exists": (root / "rice/data/raw/world_bank/CMO-Historical-Data-Monthly.xlsx").exists(),
                 "annual_exists": (root / "rice/data/raw/world_bank/CMO-Historical-Data-Annual.xlsx").exists(),
             },
+            "migrated_supplementary_raw": migrated_raw,
             "cleaned_market_outputs": {
                 "rice_market_panel": (root / "rice/data/preprocessed/rice_proxy_panel_monthly.csv").exists(),
             },
@@ -315,6 +420,7 @@ def audit(root: Path) -> dict[str, Any]:
             "verdict": "not_backtest_ready",
             "why": [
                 "Long-history official rice proxy, ERS Yearbook, WASDE, Grain WMT, and CFTC archives are local.",
+                "A Yahoo ZR continuous proxy and short recent FAO/NOAA/policy seed files are local, but they are not sufficient for robust tradable futures testing.",
                 "CBOT Rough Rice contract-level settlements, volume, open interest, first notice/last trade, and roll metadata are still missing.",
                 "Import/export policy event timestamps and point-in-time weather forecasts are not yet structured.",
                 "Rice futures liquidity is thinner than corn and FCPO, so executable backtests need stricter volume/OI and slippage filters.",

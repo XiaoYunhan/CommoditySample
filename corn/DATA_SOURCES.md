@@ -15,6 +15,7 @@ The first corn archive pass is complete.
 - Historical files in manifest: 82
 - Latest run status: both manifests have 0 failed rows
 - Approximate local size: 48 MB in `corn/reports/`, 63 MB in historical WASDE raw data, 28 MB in CFTC raw data
+- Supplementary review migration: accepted FRED/IMF corn benchmark into `corn/data/raw/fred/PMAIZMTUSDM.csv`
 
 The downloader is `core/ingestion/report_downloader.py`.
 
@@ -33,7 +34,7 @@ python3 core/ingestion/audit_corn_historical_data.py --root . --output corn/data
 
 | Strategy | Required data | Current local target | Status |
 |---|---|---|---|
-| C1 WASDE/NASS surprise | WASDE, ERS Feed Outlook, NASS Prospective Plantings, Grain Stocks, Crop Production, Export Sales, ethanol demand, market consensus | `corn/reports/usda_*`, `corn/data/raw/usda_*`, `corn/data/raw/eia` | Official reports and structured files archived; consensus still provider-dependent |
+| C1 WASDE/NASS surprise | WASDE, ERS Feed Outlook, NASS Prospective Plantings, Grain Stocks, Crop Production, Export Sales, ethanol demand, market consensus | `corn/reports/usda_*`, `corn/data/raw/usda_*`, `corn/data/raw/eia`, `corn/data/raw/fred/PMAIZMTUSDM.csv` | Official reports and structured files archived; FRED benchmark available for proxy context; consensus still provider-dependent |
 | C2 Weather risk premium | Crop Progress, Weekly Weather and Crop Bulletin, NOAA CPC ENSO, crop calendars, soil moisture/drought/precipitation | `corn/reports/usda_nass/crop_progress`, `corn/reports/usda_waob`, `corn/reports/noaa_cpc` | Seed reports archived; gridded weather and point-in-time forecast pipeline still needed |
 | C3 Calendar/carry/basis | Contract-level ZC futures prices, volume, OI, local basis, storage/financing, stocks-to-use, CFTC COT, export pace, freight/logistics | `corn/data/raw/cftc`, `corn/reports/usda_ams`, future `corn/data/raw/prices` | CFTC, GTR, export sales archived; futures/basis require data provider |
 
@@ -52,9 +53,10 @@ Ranked by expected trading value and reliability. Generic landing pages are inte
 | 7 | EIA weekly fuel ethanol production/stocks | `corn/data/raw/eia/ethanol` | Ethanol-demand proxy and inventory pressure |
 | 8 | USDA FAS Grain WMT, World Agricultural Production, GAIN | `corn/reports/usda_fas` | Global trade, Brazil/Argentina/South Africa production and export competition |
 | 9 | CFTC disaggregated futures-only COT | `corn/data/raw/cftc` | Managed-money crowding filter and risk overlay |
-| 10 | NOAA CPC ENSO discussion/evolution | `corn/reports/noaa_cpc` | Weather regime filter, especially U.S./South America risk windows |
-| 11 | USDA AMS Grain Transportation Report | `corn/reports/usda_ams` | Freight/logistics and basis/carry context |
-| 12 | AMIS Market Monitor | `corn/reports/amis` | Cross-market context: fertilizer, energy, global maize commentary |
+| 10 | FRED/IMF global corn price (`PMAIZMTUSDM`) | `corn/data/raw/fred/PMAIZMTUSDM.csv` | Long monthly benchmark for proxy context and sanity checks; not tradable execution data |
+| 11 | NOAA CPC ENSO discussion/evolution | `corn/reports/noaa_cpc` | Weather regime filter, especially U.S./South America risk windows |
+| 12 | USDA AMS Grain Transportation Report | `corn/reports/usda_ams` | Freight/logistics and basis/carry context |
+| 13 | AMIS Market Monitor | `corn/reports/amis` | Cross-market context: fertilizer, energy, global maize commentary |
 
 ## Downloaded Source Set
 
@@ -84,6 +86,7 @@ The long-horizon public archive currently adds:
 
 1. USDA Historical WASDE as-released data from April 2010 through April 2026.
 2. CFTC disaggregated futures-only annual files from 2010 through 2026.
+3. FRED/IMF global corn monthly benchmark from 1992-01 through 2026-03.
 
 Latest audit (`corn/data/preprocessed/corn_historical_coverage.json`):
 
@@ -91,6 +94,7 @@ Latest audit (`corn/data/preprocessed/corn_historical_coverage.json`):
 |---|---|---:|---|
 | WASDE as-released | 2010-04-09 to 2026-04-09; 190 unique corn release dates | 88,064 | C1 balance-sheet revision history |
 | CFTC disaggregated futures-only | 2010-01-05 to 2026-04-14; 850 weekly CBOT corn rows | 850 | C1/C2/C3 positioning overlay |
+| FRED/IMF global corn price | 1992-01-01 to 2026-03-01; 411 observations | 411 | Proxy benchmark and cross-check only |
 
 Important: this improves the fundamental history but does not make the project backtest-ready by itself. See `corn/DATA_COVERAGE_REVIEW.md`.
 

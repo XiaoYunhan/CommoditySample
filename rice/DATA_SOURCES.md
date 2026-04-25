@@ -3,6 +3,8 @@
 Research status: initial archive and proxy panel build, 2026-04-25  
 Trading scope: spot, forwards, and CBOT Rough Rice futures research only
 
+Supplementary review migration, 2026-04-25: accepted useful raw/reference files into permanent `rice/data/raw/` locations, but only the Yahoo ZR file has long market-price coverage. The FAO, NOAA, and policy-event files are intentionally marked as recent/seed inputs and must not be promoted to cleaned strategy features until independently extended and timestamp-audited.
+
 ## Priority Order
 
 | Rank | Source | Local status | Strategy use | Notes |
@@ -16,7 +18,8 @@ Trading scope: spot, forwards, and CBOT Rough Rice futures research only
 | 7 | World Bank Pink Sheet | Downloaded and cleaned | Thai/Vietnam rice benchmarks and cross-checks | Monthly and annual XLSX parsed into cleaned market tables. |
 | 8 | CFTC Disaggregated COT | Downloaded and audited | Rough rice positioning filter | 2010 through current 2026 file, 851 rough rice weekly rows. |
 | 9 | FAO Rice Price Update / FARPI | Current pages downloaded | FAO index and origin quote methodology | Useful methodology and release calendar; structured FARPI data is not yet local. |
-| 10 | Weather, hydrology, and policy event data | Missing | Monsoon/flood/import-demand/export-policy shocks | Must be point-in-time before strategy backtests. |
+| 10 | Yahoo Finance ZR continuous proxy | `rice/data/raw/yahoo/ZR_F_continuous_proxy.csv` | Directional proxy research and sanity checks only | Continuous proxy, not contract-level CBOT data; contains bad/zero-volume rows and no roll metadata. |
+| 11 | Weather, hydrology, and policy event data | Seed files migrated | Monsoon/flood/import-demand/export-policy shocks | Recent NOAA/FAO/policy seed files exist, but robust backtests still need point-in-time history. |
 
 ## Local Manifests
 
@@ -47,6 +50,15 @@ Coverage highlights from `rice/data/preprocessed/rice_coverage.json`:
 - ERS world rice supply/use: 660 rows, 1960 through 2025.
 - FRED Thai rice benchmark: 2010-05 through 2026-03.
 
+## Migrated Supplementary Raw Files
+
+| File | Coverage | Reliability | Use rule |
+|---|---|---|---|
+| `rice/data/raw/yahoo/ZR_F_continuous_proxy.csv` | 6,670 daily rows, 1999-09-14 through 2026-04-24 | Medium-low: long history but Yahoo continuous proxy, not exchange contract history | Raw proxy only; do not use for futures roll/carry/slippage results |
+| `rice/data/raw/noaa/nino34_recent_external_seed.csv` | 74 monthly rows, 2020-01 through 2026-02 | Medium-low: NOAA-derived but externally gathered and short history | Seed/reference only until replaced by official long ONI/RONI/Nino 3.4 archive |
+| `rice/data/raw/fao/fao_all_rice_price_index_recent.csv` | 13 monthly rows, 2025-03 through 2026-03 | Medium: FAO values but short recent slice | Seed/reference only; not enough for 10-20 year tests |
+| `rice/data/raw/policy_events/rice_policy_events_seed.csv` | 10 rows, 2011-09-08 through 2024-01-12 | Low-medium: useful event seed but lacks row-level citations and exact timestamps | Candidate event list only; every row needs source verification before modeling |
+
 ## Cleaned Market Outputs
 
 | File | Rows | Use |
@@ -72,3 +84,5 @@ Spot/proxy research is ready, but robust CBOT Rough Rice futures backtesting is 
 - Cash/forward/basis data if strategies are intended to trade physical or forward rice.
 - Structured policy event table for India export controls, major importer tenders, and origin restrictions.
 - Point-in-time monsoon, hydrology, flood, and crop-condition forecasts.
+
+The migrated supplementary files reduce discovery work, but they do not change the verdict above.

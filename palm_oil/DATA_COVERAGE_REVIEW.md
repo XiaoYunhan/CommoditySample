@@ -5,6 +5,8 @@ Backtest target: at least 10 years, preferably 20 years
 Product: crude palm oil / palm oil complex  
 Tradable instruments: spot, forwards, Bursa Malaysia FCPO futures
 
+Supplementary review note, 2026-04-25: the additional FRED palm oil CSV duplicated `palm_oil/data/raw/fred/PPOILUSDM.csv` exactly. No new FCPO or MPOB history was available from the supplementary folder.
+
 ## Coverage Summary
 
 | Dataset group | Current local coverage | Long-history coverage | Backtest status |

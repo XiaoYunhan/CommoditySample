@@ -7,7 +7,7 @@ import csv
 import json
 import zipfile
 from collections import Counter
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -40,6 +40,47 @@ def normalize_date(value: str | None) -> str | None:
         except ValueError:
             continue
     return stripped
+
+
+def parse_iso_date(value: str | None) -> date | None:
+    normalized = normalize_date(value)
+    if not normalized:
+        return None
+    try:
+        return date.fromisoformat(normalized)
+    except ValueError:
+        return None
+
+
+def fred_csv_coverage(path: Path, series_id: str) -> dict[str, Any]:
+    if not path.exists():
+        return {"exists": False}
+    dates = []
+    observations = 0
+    with path.open("r", encoding="utf-8", newline="") as handle:
+        reader = csv.DictReader(handle)
+        for row in reader:
+            value = row.get(series_id)
+            if value in (None, "", "."):
+                continue
+            item_date = parse_iso_date(row.get("observation_date"))
+            if item_date:
+                dates.append(item_date)
+                observations += 1
+    return {
+        "exists": True,
+        "observations": observations,
+        "min_date": min(dates).isoformat() if dates else None,
+        "max_date": max(dates).isoformat() if dates else None,
+    }
+
+
+def has_years(coverage: dict[str, Any], years: int) -> bool:
+    min_date = parse_iso_date(coverage.get("min_date") or coverage.get("release_min"))
+    max_date = parse_iso_date(coverage.get("max_date") or coverage.get("release_max"))
+    if min_date is None or max_date is None:
+        return False
+    return (max_date - min_date).days >= years * 365
 
 
 def iter_wasde_rows(path: Path) -> Iterable[dict[str, str]]:
@@ -128,12 +169,13 @@ def audit_cftc(root: Path) -> dict[str, Any]:
     return summary
 
 
-def build_review(wasde: dict[str, Any], cftc: dict[str, Any]) -> dict[str, Any]:
+def build_review(wasde: dict[str, Any], cftc: dict[str, Any], fred: dict[str, Any]) -> dict[str, Any]:
     return {
         "balance_sheet_history_10y": wasde.get("corn_release_date_min") <= "2016-04-24"
         and wasde.get("corn_release_date_max") >= "2026-04-01",
         "positioning_history_10y": cftc.get("corn_report_date_min") <= "2016-04-24"
         and cftc.get("corn_report_date_max") >= "2026-04-01",
+        "fred_global_corn_price_history_20y": has_years(fred, 20),
         "tradable_price_history": False,
         "contract_level_volume_oi_history": False,
         "cash_basis_history": False,
@@ -161,6 +203,7 @@ def main() -> int:
 
     wasde = audit_wasde(root)
     cftc = audit_cftc(root)
+    fred = fred_csv_coverage(root / "corn/data/raw/fred/PMAIZMTUSDM.csv", "PMAIZMTUSDM")
     result = {
         "download_logs": {
             "current_rows": len(current_log),
@@ -170,7 +213,8 @@ def main() -> int:
         },
         "wasde_as_released": wasde,
         "cftc_disaggregated_futures_only": cftc,
-        "sufficiency_review": build_review(wasde, cftc),
+        "fred_global_corn_price": fred,
+        "sufficiency_review": build_review(wasde, cftc, fred),
     }
 
     payload = json.dumps(result, ensure_ascii=True, indent=2, sort_keys=True) + "\n"

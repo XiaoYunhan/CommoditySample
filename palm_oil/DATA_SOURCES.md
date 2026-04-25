@@ -3,6 +3,8 @@
 Research status: initial archive build, 2026-04-24  
 Trading scope: spot, forwards, and Bursa Malaysia FCPO futures research only
 
+Supplementary review note, 2026-04-25: the added `fred_global_palmoil_price.csv` was byte-identical to the existing `palm_oil/data/raw/fred/PPOILUSDM.csv`, so no duplicate file was migrated. The Yahoo FCPO and MPOB helper scripts did not produce local structured data and were not retained as source data.
+
 ## Priority Order
 
 | Rank | Source | Local status | Strategy use | Notes |
