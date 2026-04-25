@@ -1,0 +1,14 @@
+{
+  "strategy_id": "rice_strategy_2_supply_glut_origin_spread",
+  "name": "Rice Supply Glut / Origin Spread Proxy Strategy",
+  "input_panel": "rice/data/preprocessed/rice_proxy_panel_monthly.csv",
+  "price_col": "world_bank_rice_thai_5pct_usd_mt",
+  "spread_col": "thai_vietnam_5pct_spread_usd_mt",
+  "lookback_months": 36,
+  "zscore_scale": 2.0,
+  "neutral_threshold": 0.25,
+  "max_abs_position": 1.0,
+  "cost_bps": 10.0,
+  "skip_months": 1,
+  "notes": "Proxy research only. Signal trades next complete monthly Thai 5% rice benchmark proxy, not CBOT ZR futures."
+}

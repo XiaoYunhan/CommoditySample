@@ -1,0 +1,25 @@
+.env
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.DS_Store
+.omx/
+
+# Data and generated artifacts
+*/data/raw/*
+*/data/cleaned/*
+*/data/preprocessed/*
+*/reports/*
+*/strategies/*/results/*
+*.parquet
+*.feather
+*.sqlite
+*.db
+
+# Keep source docs and strategy code tracked when a git repo is initialized.
+!README.md
+!ARCHITECTURE.md
+!STRATEGIES.md
+!EVALUATION.md
