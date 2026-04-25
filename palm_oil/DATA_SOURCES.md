@@ -29,11 +29,11 @@ Supplementary review note, 2026-04-25: the added `fred_global_palmoil_price.csv`
 Download commands:
 
 ```bash
-python3 core/ingestion/build_palm_oil_manifest.py --root . --start-year 2006 --timeout 12
-python3 core/ingestion/report_downloader.py palm_oil/reports/report_manifest.json --root . --replace-metadata-log --timeout 60 --progress --backend curl
-python3 core/ingestion/report_downloader.py palm_oil/reports/historical_manifest.json --root . --replace-metadata-log --timeout 90 --progress --backend curl
-/Users/xiaoyunhan/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 core/preprocessing/build_palm_oil_market_panels.py --root .
-python3 core/ingestion/audit_palm_oil_data.py --root . --output palm_oil/data/preprocessed/palm_oil_coverage.json
+uv run python core/ingestion/build_palm_oil_manifest.py --root . --start-year 2006 --timeout 12
+uv run python core/ingestion/report_downloader.py palm_oil/reports/report_manifest.json --root . --replace-metadata-log --timeout 60 --progress --backend curl
+uv run python core/ingestion/report_downloader.py palm_oil/reports/historical_manifest.json --root . --replace-metadata-log --timeout 90 --progress --backend curl
+uv run python core/preprocessing/build_palm_oil_market_panels.py --root .
+uv run python core/ingestion/audit_palm_oil_data.py --root . --output palm_oil/data/preprocessed/palm_oil_coverage.json
 ```
 
 ## Downloaded Current Files

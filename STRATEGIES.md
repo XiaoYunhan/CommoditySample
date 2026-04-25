@@ -475,6 +475,7 @@ Failure modes:
 Logic:
 
 - Thai, Vietnam, India, and Pakistan FOB spreads signal export competitiveness and pressure on benchmarks.
+- Implemented proxy variants include the standalone origin-spread strategy and a supply-regime-filtered extension. The filtered extension improved selected fixed-split OOS drawdown but did not beat the standalone origin-spread strategy in anchored walk-forward validation, so it remains an overlay candidate.
 
 Signal:
 
@@ -956,4 +957,3 @@ Selected analysis and methodology:
 - Wang & Zhang, 2026 TSFM agricultural forecasting: https://ideas.repec.org/p/arx/papers/2601.06371.html
 - OCBC 1H 2026 Commodities Outlook: https://www.ocbc.com/iwov-resources/sg/ocbc/gbc/pdf/commodities%20research/outlook/2026/1h26%20commodities%20outlook.pdf
 - USDA Indonesia Oilseeds and Products Annual 2026 summary: https://usda-indonesia.org/oilseeds-and-products-annual-3/
-

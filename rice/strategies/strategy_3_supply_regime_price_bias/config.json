@@ -1,0 +1,14 @@
+{
+  "strategy_id": "rice_strategy_3_supply_regime_price_bias",
+  "name": "Rice World Supply Regime Price Bias",
+  "input_panel": "rice/data/preprocessed/rice_supply_regime_panel_monthly.csv",
+  "price_col": "world_bank_rice_thai_5pct_usd_mt",
+  "feature_col": "world_stocks_to_use_ratio",
+  "lookback_years": 10,
+  "zscore_scale": 2.0,
+  "neutral_threshold": 0.25,
+  "max_abs_position": 1.0,
+  "cost_bps": 10.0,
+  "skip_months": 1,
+  "notes": "Proxy research only. Current-vintage annual ERS supply/use data is treated as a delayed low-frequency regime signal, not as report-as-released history."
+}

@@ -61,13 +61,15 @@ Raw files may be reliable source downloads, proxy market data, or seed/reference
 
 ## Ingestion Manifests
 
+Use `uv run python` for project scripts so ingestion, preprocessing, backtests, and notebooks share the same locked environment.
+
 Public report downloads are driven by product manifests, starting with `corn/reports/report_manifest.json`.
 Each row must include `id`, `url`, `path`, `source`, `release_ts`, `category`, and `strategy_use`.
 
 Use:
 
 ```bash
-python3 core/ingestion/report_downloader.py corn/reports/report_manifest.json --root . --replace-metadata-log
+uv run python core/ingestion/report_downloader.py corn/reports/report_manifest.json --root . --replace-metadata-log
 ```
 
 Use `--backend curl` for official sites that hang on Python `urllib`, such as some USDA historical CSV/ZIP endpoints.
@@ -76,10 +78,11 @@ The metadata log records status, URL, local path, `release_ts`, `ingested_at`, s
 Palm oil uses the same pattern:
 
 ```bash
-python3 core/ingestion/build_palm_oil_manifest.py --root . --start-year 2006
-python3 core/ingestion/report_downloader.py palm_oil/reports/report_manifest.json --root . --replace-metadata-log --backend curl
-python3 core/ingestion/report_downloader.py palm_oil/reports/historical_manifest.json --root . --replace-metadata-log --backend curl
-python3 core/ingestion/audit_palm_oil_data.py --root . --output palm_oil/data/preprocessed/palm_oil_coverage.json
+uv run python core/ingestion/build_palm_oil_manifest.py --root . --start-year 2006
+uv run python core/ingestion/report_downloader.py palm_oil/reports/report_manifest.json --root . --replace-metadata-log --backend curl
+uv run python core/ingestion/report_downloader.py palm_oil/reports/historical_manifest.json --root . --replace-metadata-log --backend curl
+uv run python core/preprocessing/build_palm_oil_market_panels.py --root .
+uv run python core/ingestion/audit_palm_oil_data.py --root . --output palm_oil/data/preprocessed/palm_oil_coverage.json
 ```
 
 Do not treat a manifest as available data. A product is only backtest-ready when the matching `*.downloaded.jsonl` audit has no critical failures and the product coverage review says the minimum trading-data gates are met.
@@ -87,11 +90,12 @@ Do not treat a manifest as available data. A product is only backtest-ready when
 Rice uses the same pattern:
 
 ```bash
-python3 core/ingestion/build_rice_manifest.py --root . --start-year 2006
-python3 core/ingestion/report_downloader.py rice/reports/report_manifest.json --root . --replace-metadata-log --backend curl
-python3 core/ingestion/report_downloader.py rice/reports/historical_manifest.json --root . --replace-metadata-log --backend curl
-/Users/xiaoyunhan/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 core/preprocessing/build_rice_market_panels.py --root .
-python3 core/ingestion/audit_rice_data.py --root . --output rice/data/preprocessed/rice_coverage.json
+uv run python core/ingestion/build_rice_manifest.py --root . --start-year 2006
+uv run python core/ingestion/report_downloader.py rice/reports/report_manifest.json --root . --replace-metadata-log --backend curl
+uv run python core/ingestion/report_downloader.py rice/reports/historical_manifest.json --root . --replace-metadata-log --backend curl
+uv run python core/preprocessing/build_rice_market_panels.py --root .
+uv run python core/preprocessing/build_rice_fundamental_panels.py --root .
+uv run python core/ingestion/audit_rice_data.py --root . --output rice/data/preprocessed/rice_coverage.json
 ```
 
 ## Backtest Rules

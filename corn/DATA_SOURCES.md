@@ -20,14 +20,14 @@ The first corn archive pass is complete.
 The downloader is `core/ingestion/report_downloader.py`.
 
 ```bash
-python3 core/ingestion/report_downloader.py corn/reports/report_manifest.json --root . --replace-metadata-log
-python3 core/ingestion/report_downloader.py corn/reports/historical_manifest.json --root . --replace-metadata-log --backend curl --progress
+uv run python core/ingestion/report_downloader.py corn/reports/report_manifest.json --root . --replace-metadata-log
+uv run python core/ingestion/report_downloader.py corn/reports/historical_manifest.json --root . --replace-metadata-log --backend curl --progress
 ```
 
 Coverage audit:
 
 ```bash
-python3 core/ingestion/audit_corn_historical_data.py --root . --output corn/data/preprocessed/corn_historical_coverage.json
+uv run python core/ingestion/audit_corn_historical_data.py --root . --output corn/data/preprocessed/corn_historical_coverage.json
 ```
 
 ## Strategy Data Map

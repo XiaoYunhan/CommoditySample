@@ -31,11 +31,12 @@ Supplementary review migration, 2026-04-25: accepted useful raw/reference files 
 Commands:
 
 ```bash
-python3 core/ingestion/build_rice_manifest.py --root . --start-year 2006 --timeout 12
-python3 core/ingestion/report_downloader.py rice/reports/report_manifest.json --root . --replace-metadata-log --timeout 60 --progress --backend curl
-python3 core/ingestion/report_downloader.py rice/reports/historical_manifest.json --root . --replace-metadata-log --timeout 90 --progress --backend curl
-/Users/xiaoyunhan/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 core/preprocessing/build_rice_market_panels.py --root .
-python3 core/ingestion/audit_rice_data.py --root . --output rice/data/preprocessed/rice_coverage.json
+uv run python core/ingestion/build_rice_manifest.py --root . --start-year 2006 --timeout 12
+uv run python core/ingestion/report_downloader.py rice/reports/report_manifest.json --root . --replace-metadata-log --timeout 60 --progress --backend curl
+uv run python core/ingestion/report_downloader.py rice/reports/historical_manifest.json --root . --replace-metadata-log --timeout 90 --progress --backend curl
+uv run python core/preprocessing/build_rice_market_panels.py --root .
+uv run python core/preprocessing/build_rice_fundamental_panels.py --root .
+uv run python core/ingestion/audit_rice_data.py --root . --output rice/data/preprocessed/rice_coverage.json
 ```
 
 ## Downloaded Historical Archive
@@ -67,7 +68,9 @@ Coverage highlights from `rice/data/preprocessed/rice_coverage.json`:
 | `rice/data/cleaned/market/world_bank_monthly_rice_prices.csv` | 2,010 | Monthly Pink Sheet Thai 5%, Thai 25%, Thai A1, Vietnam 5%. |
 | `rice/data/cleaned/market/world_bank_annual_rice_prices.csv` | 159 | Annual Pink Sheet sanity checks. |
 | `rice/data/cleaned/market/ers_origin_export_prices.csv` | 7,826 | Monthly ERS origin export prices for Thailand, Vietnam, India, and Pakistan. |
+| `rice/data/cleaned/fundamentals/world_supply_use_annual.csv` | 66 | Annual current-vintage ERS world supply/use regime features. |
 | `rice/data/preprocessed/rice_proxy_panel_monthly.csv` | 795 | Monthly proxy panel with origin spreads. |
+| `rice/data/preprocessed/rice_supply_regime_panel_monthly.csv` | 795 | Monthly proxy panel joined to delayed annual world supply/use regime features. |
 | `rice/data/preprocessed/rice_market_panel_summary.json` | 1 | Parser run summary and timestamp policy. |
 
 Timestamp policy for cleaned proxy data:

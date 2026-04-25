@@ -1,0 +1,15 @@
+[project]
+name = "strategy-sample"
+version = "0.1.0"
+description = "Fundamental commodity strategy research workspace for corn, rice, and palm oil."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "ipykernel>=6.29.0",
+  "matplotlib>=3.8.0",
+  "nbconvert>=7.16.0",
+  "openpyxl>=3.1.0",
+]
+
+[tool.uv]
+package = false

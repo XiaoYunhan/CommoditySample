@@ -16,6 +16,7 @@ Source documents and data notes:
 
 - `rice/DATA_SOURCES.md`
 - `rice/DATA_COVERAGE_REVIEW.md`
+- `rice/data/raw/yahoo/ZR_F_continuous_proxy.csv`
 - `rice/reports/usda_ers/rice_outlook/2026-04_rice_outlook.pdf`
 - `rice/reports/usda_fas/grain_wmt/2026-04_grain_world_markets_trade.pdf`
 - `rice/reports/fao/rice_price_update/rice_price_update_metadata.html`
@@ -43,6 +44,21 @@ Generated outputs are written to `results/`:
 - `walk_forward_returns.csv`
 - `walk_forward_selected_configs.csv`
 - `walk_forward_report.json`
+- `zr_proxy_alignment.csv`
+- `zr_proxy_alignment_report.json`
+
+## Reproduction
+
+Run from the project root with the shared uv environment:
+
+```bash
+uv sync
+uv run python rice/strategies/strategy_2_supply_glut_origin_spread/backtest.py --root .
+uv run python rice/strategies/strategy_2_supply_glut_origin_spread/optimize.py --root .
+uv run python rice/strategies/strategy_2_supply_glut_origin_spread/walk_forward.py --root .
+uv run python rice/strategies/strategy_2_supply_glut_origin_spread/zr_proxy_alignment.py --root .
+uv run jupyter nbconvert --to notebook --execute rice/strategies/strategy_2_supply_glut_origin_spread/research_notebook.ipynb --output /tmp/rice_strategy_executed.ipynb
+```
 
 ## Optimization
 
@@ -66,8 +82,30 @@ Current walk-forward aggregate:
 - Max drawdown: -14.8%.
 - Selected variants: Thai-Vietnam 11 years, Thai-Pakistan 5 years, Thai-India 1 year.
 
+## ZR Proxy Alignment Check
+
+The refinement adds `zr_proxy_alignment.py`, which takes the anchored walk-forward OOS signals and checks them against the migrated Yahoo ZR continuous proxy.
+
+This is a supportive alignment check only:
+
+- Entry uses the first valid ZR proxy close strictly after `decision_effective_ts`.
+- Exit uses the first valid close strictly after the next signal effective timestamp.
+- Non-contiguous OOS signal gaps are skipped.
+- One obvious proxy scale error below 100 was filtered, and invalid OHLC rows were removed.
+
+Current ZR proxy alignment result:
+
+- Observations: 192.
+- Strategy Sharpe: 0.01.
+- Ending equity: 0.94.
+- Max drawdown: -41.0%.
+- Signal/future-return correlation: 0.01.
+
+Interpretation: the long spot/origin-price proxy result is not confirmed by the Yahoo ZR continuous proxy. This does not invalidate the origin-spread idea, but it keeps the strategy firmly in research mode until contract-level ZR futures data is obtained.
+
 ## Limitations
 
 - This is not a CBOT Rough Rice futures backtest.
 - Monthly benchmark prices are proxy averages, not executable spot or futures fills.
+- The Yahoo ZR continuous proxy does not provide enough support to promote the strategy to tradable futures evaluation.
 - ZR contract-level settlements, volume, open interest, roll rules, and slippage are still required before tradable evaluation.

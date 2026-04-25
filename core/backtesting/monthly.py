@@ -139,7 +139,7 @@ def performance_summary(returns: list[float], ending_equity: float) -> dict[str,
 
     avg = mean(returns)
     vol = pstdev(returns)
-    annualized_return = ending_equity ** (12 / len(returns)) - 1
+    annualized_return = ending_equity ** (12 / len(returns)) - 1 if ending_equity > 0 else None
     annualized_volatility = vol * math.sqrt(12)
     sharpe = (avg / vol) * math.sqrt(12) if vol else None
     hit_rate = sum(1 for item in returns if item > 0) / len(returns)

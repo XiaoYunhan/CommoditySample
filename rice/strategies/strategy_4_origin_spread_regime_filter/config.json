@@ -1,0 +1,22 @@
+{
+  "strategy_id": "rice_strategy_4_origin_spread_regime_filter",
+  "name": "Rice Origin Spread with Supply Regime Filter",
+  "input_panel": "rice/data/preprocessed/rice_supply_regime_panel_monthly.csv",
+  "price_col": "world_bank_rice_thai_5pct_usd_mt",
+  "spread_col": "thai_vietnam_5pct_spread_usd_mt",
+  "regime_col": "world_stocks_to_use_yoy_change_pct_points",
+  "spread_lookback_months": 36,
+  "regime_lookback_years": 15,
+  "spread_zscore_scale": 2.0,
+  "regime_zscore_scale": 2.0,
+  "spread_neutral_threshold": 0.25,
+  "regime_neutral_threshold": 0.25,
+  "max_abs_position": 1.0,
+  "conflict_multiplier": 0.5,
+  "confirm_multiplier": 1.0,
+  "neutral_multiplier": 0.75,
+  "filter_mode": "same_direction_scale",
+  "cost_bps": 10.0,
+  "skip_months": 1,
+  "notes": "Proxy research only. Origin-spread signal is primary; current-vintage annual supply regime only filters or scales exposure."
+}
